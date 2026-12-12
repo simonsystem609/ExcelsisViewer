@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ExcelsisView Batch Print</title>
+  <link rel="stylesheet" href="./batch-print.css">
+  <link rel="stylesheet" href="./pdf-sheet-picker.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="printTitle">Batch print PDFs</h1>
+      <p id="batchSummary">Loading selected documents...</p>
+    </div>
+    <div class="brand">ExcelsisView</div>
+  </header>
+  <main>
+    <section class="preview-panel">
+      <div class="section-heading">
+        <div>
+          <h2 id="previewHeading">First-document preview</h2>
+          <p id="previewLabel">Loading preview...</p>
+        </div>
+        <div class="preview-meta">
+          <div id="previewPager" hidden>
+            <button type="button" id="previewPrev" aria-label="Previous selected sheet">‹</button>
+            <span id="previewPosition"></span>
+            <button type="button" id="previewNext" aria-label="Next selected sheet">›</button>
+          </div>
+          <span id="previewPageCount"></span>
+          <span id="previewDecision"></span>
+        </div>
+      </div>
+      <div class="preview-stage">
+        <div id="previewSheet" class="preview-sheet">
+          <div id="previewContent" class="preview-content">
+            <canvas id="previewCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+      <p id="previewNote" class="preview-note">
+        These settings apply to every selected PDF. The first selected page of the first document is previewed; Auto orientation is evaluated independently for every printed page.
+      </p>
+      <p id="printClipWarning" class="preview-note warning" hidden></p>
+      <button id="useAutoOrientation" type="button" hidden>Use Auto orientation</button>
+      <p id="borderlessWarning" class="preview-note warning" hidden>
+        Paper-border fitting uses the full physical sheet. The printer must support borderless or edge-to-edge output to avoid hardware clipping.
+      </p>
+    </section>
+    <section class="settings-panel">
+      <h2>Print settings</h2>
+      <div class="settings-scroll"><div class="settings-grid">
+        <label class="wide">
+          <span>Printer</span>
+          <select id="printer"></select>
+        </label>
+        <label>
+          <span>Paper</span>
+          <select id="paperSize">
+            <option value="A0">A0</option>
+            <option value="A1">A1</option>
+            <option value="A2">A2</option>
+            <option value="A3">A3</option>
+            <option value="A4">A4</option>
+            <option value="A5">A5</option>
+            <option value="A6">A6</option>
+            <option value="Letter">Letter</option>
+            <option value="Legal">Legal</option>
+            <option value="Tabloid">Tabloid</option>
+          </select>
+        </label>
+        <label>
+          <span>Orientation</span>
+          <select id="orientation">
+            <option value="auto">Auto per page</option>
+            <option value="portrait">Portrait</option>
+            <option value="landscape">Landscape</option>
+          </select>
+        </label>
+        <label>
+          <span>Margins</span>
+          <select id="margins">
+            <option value="none">None / paper edge</option>
+            <option value="minimum">Minimum</option>
+            <option value="normal">Normal</option>
+          </select>
+        </label>
+        <label>
+          <span>Scale</span>
+          <select id="scaleMode">
+            <option value="fit">Fit inside selected margins</option>
+            <option value="fit-border">Fit to paper border (borderless)</option>
+            <option value="actual">Actual size</option>
+            <option value="custom">Custom</option>
+          </select>
+        </label>
+        <label id="customScaleLabel">
+          <span>Custom scale (%)</span>
+          <input id="customScale" type="number" min="10" max="200" step="1" value="100">
+        </label>
+        <label>
+          <span id="copiesLabel">Copies per PDF</span>
+          <input id="copies" type="number" min="1" max="99" step="1" value="1">
+        </label>
+        <label>
+          <span>Render quality</span>
+          <select id="qualityDpi">
+            <option value="600">High - 600 DPI</option>
+            <option value="300">Standard - 300 DPI</option>
+            <option value="150">Draft - 150 DPI</option>
+          </select>
+        </label>
+        <label>
+          <span>Color</span>
+          <select id="color">
+            <option value="color">Color</option>
+            <option value="grayscale">Grayscale</option>
+          </select>
+        </label>
+        <label>
+          <span>Two-sided</span>
+          <select id="duplexMode">
+            <option value="simplex">One-sided</option>
+            <option value="longEdge">Flip on long edge</option>
+            <option value="shortEdge">Flip on short edge</option>
+          </select>
+        </label>
+        <label class="wide" id="pageChoiceLabel" hidden>
+          <span>Pages</span><select id="pageChoice">
+            <option value="all">All pages</option><option value="current">Current page</option>
+            <option value="range">Page range</option><option value="area">Selected area</option>
+          </select>
+        </label>
+        <label class="wide" id="rangeLabel">
+          <span id="pagesLabel">Pages in each PDF</span>
+          <span class="range-entry"><input id="pageRanges" type="text" value="all" maxlength="4000" placeholder="e.g. 2, 4-6 or 1,3,7">
+            <button type="button" id="openPrintSheets" aria-label="Choose pages from thumbnails" title="Choose pages from thumbnails" aria-haspopup="dialog" hidden><span class="tile-icon" aria-hidden="true"></span></button>
+          </span>
+        </label>
+      </div>
+      </div>
+      <div id="status" class="status" aria-live="polite">Preparing preview...</div>
+      <progress id="progress" max="100" value="0"></progress>
+      <div class="actions">
+        <button id="closeBtn" type="button">Close</button>
+        <button id="printBtn" class="primary" type="button" disabled>Print batch</button>
+      </div>
+    </section>
+  </main>
+  <dialog class="sheet-picker-dialog" id="printSheetsDialog" aria-labelledby="printSheetsTitle">
+    <div class="tile-heading"><h2 id="printSheetsTitle">Choose sheets to print</h2><button type="button" id="printSheetsAll">Select all</button><button type="button" id="printSheetsClear">Clear</button></div>
+    <div id="printSheetTiles" class="tile-scroll"></div>
+    <div class="tile-footer"><span class="tile-count" id="printSheetsCount" role="status"></span><button type="button" id="printSheetsCancel">Cancel</button><button type="button" class="primary" id="printSheetsApply">Use selected sheets</button></div>
+  </dialog>
+  <script type="module" src="./batch-print.mjs"></script>
+</body>
+</html>
