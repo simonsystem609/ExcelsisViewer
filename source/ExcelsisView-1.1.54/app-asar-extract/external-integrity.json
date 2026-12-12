@@ -1,6 +1,6 @@
 {
   "format": "Excelsis external runtime integrity 1",
-  "version": "1.1.52",
+  "version": "1.1.54",
   "files": [
     {
       "path": "native/file-clipboard.exe",
@@ -40,7 +40,7 @@
     {
       "path": "shell/ExcelsisDxfThumbnailProvider.dll",
       "bytes": 313344,
-      "sha256": "50dc5e46118e12b661eb7e4fa67c10f7478ac02b5df0a32478e5a1bb212ff411"
+      "sha256": "6a7357ae3f736428b1a42c5e6a05f674eb2b56e2c126ad01813bec6d0832e4cf"
     },
     {
       "path": "third_party/libredwg/dwg2dxf.exe",

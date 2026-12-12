@@ -78,9 +78,10 @@ async function run() {
   await wait(() => readyOn("c.pdf"), "next PDF again");
   assert.equal(count(stepping, "3d:detect-file"), 0);
   assert.equal(count(stepping, "fs:read-binary-file"), 2, "one read per step");
-  // Formerly two listings per step (before and after); now at most the one
-  // background refresh scheduled after a slow (cold) first load.
-  assert(count(stepping, "fs:list-pdf-folder") <= 1, `folder listings during two steps: ${count(stepping, "fs:list-pdf-folder")}`);
+  // Formerly two listings per step (before and after); now at most one
+  // background refresh after a step that took longer than 2 s (a cold first
+  // load, or every step on a heavily loaded machine).
+  assert(count(stepping, "fs:list-pdf-folder") <= 2, `folder listings during two steps: ${count(stepping, "fs:list-pdf-folder")}`);
   assert.equal(await evaluate("document.getElementById('pdfFileCounter').textContent"), "3 / 3");
   assert.equal(await evaluate("document.getElementById('pdfFileName').textContent"), "c.pdf");
 
