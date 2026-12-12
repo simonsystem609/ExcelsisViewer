@@ -51,7 +51,11 @@ const pdfLoaders = [
 ];
 const pkg = JSON.parse(read("package.json"));
 
-assert.equal(pkg.version, "1.1.52");
+assert.equal(pkg.version, "1.1.54");
+assert.equal(pkg.scripts["audit:dependencies"], "npm audit --omit=dev --audit-level=low && npm audit --audit-level=low");
+assert.equal(pkg.devDependencies["electron-builder"], "27.0.0-alpha.17");
+assert.equal(pkg.devDependencies["@electron/asar"], "4.3.4");
+assert.equal(pkg.build.toolsets.nsis, "0.0.0");
 assert.equal(pkg.devDependencies.electron, "43.8.3");
 assert.equal(pkg.devDependencies["pdfjs-dist"], "6.2.108");
 assert.equal(pkg.devDependencies.three, "0.160.0");
@@ -62,7 +66,6 @@ assert.equal(lock.packages["node_modules/pako"].version, "2.1.0");
 assert.equal(lock.packages["node_modules/buffer"].version, "6.0.3");
 assert.deepEqual(pkg.allowScripts, {
   "electron@43.8.3": true,
-  "electron-winstaller@5.4.0": false,
   "esbuild@0.25.12": true,
   "tesseract.js@7.0.0": false,
 });
@@ -144,6 +147,11 @@ assert.match(main, /event.senderFrame !== event.sender.mainFrame/);
 assert.match(main, /senderUrl !== win.excelsisEntryUrl/);
 const workspace = read("viewer-workspace.cjs");
 assert.doesNotMatch(workspace, /sandbox\s*:\s*false|nodeIntegration\s*:\s*true/);
+// Public 1.1.52 navigation boundary: document views stay on their exact entry page.
+assert.match(workspace, /will-navigate', \(event, targetUrl\) => \{\s*if \(!allowsEntryNavigation\(allowedUrl, targetUrl\)\) event.preventDefault\(\);/, "Document views can navigate away from their entry page.");
+assert.match(workspace, /will-attach-webview', event => event.preventDefault\(\)/, "Document views can attach webviews.");
+assert.match(workspace, /setWindowOpenHandler\(\(\) => \(\{ action: 'deny' \}\)\)/, "Document views can open windows.");
+assert.match(workspace, /loadURL\(allowedUrl\)/, "Document views do not load the checked entry URL.");
 assert.match(main, /register: \(handle, fileSet\)[\s\S]{0,160}secureWebContents\(handle, moduleEntryUrl/);
 assert.match(workspace, /if \(!item\) throw new Error/);
 assert.match(workspace, /if \(!item.root\)[\s\S]{0,500}menu.documentId !== item.doc.id \|\| !item.doc.shown/);
@@ -358,6 +366,9 @@ for (const [verb, marker] of [["BatchPrint", "--batch-print"], ["MergePDFs", "--
     `The Explorer ${verb} command is not the quoted installed executable with one quoted PDF.`,
   );
 }
+assert.match(installerScript, /Directory\\shell\\ExcelsisView\.BatchPrint" "MultiSelectModel" "Document"/, "Folder batch print is not invoked once per selected folder.");
+assert.ok(installerScript.includes('Directory\\shell\\ExcelsisView.BatchPrint\\command" "" "$\\"$INSTDIR\\ExcelsisView.exe$\\" --batch-print $\\"%1$\\""'), "The folder batch-print command is not the quoted installed executable with one quoted folder.");
+assert.ok(installerScript.includes('DeleteRegKey HKLM "Software\\Classes\\Directory\\shell\\ExcelsisView.BatchPrint"'), "Uninstall leaves the folder batch-print verb.");
 assert.doesNotMatch(installerScript, /%\*/, "A command-line Explorer verb relies on an empty %* file list.");
 assert.doesNotMatch(installerScript, /"MultiSelectModel" "Player"/, "A command-line verb uses the single-invocation Player model.");
 assert.match(main, /await startupGate;[\s\S]{0,120}if \(queuedMergeTimer\) return;/, "Merge bursts can split before startup finishes.");
@@ -416,7 +427,7 @@ assert.doesNotMatch(
 assert.match(pdfMerge, /resourceLimits:\{maxOldGenerationSizeMb:512\}/, "Merge worker memory is not bounded.");
 assert.equal(
   (main.match(/\bquitIfWindowless\(\)/g) || []).length,
-  4,
+  5,
   "Explorer merge/batch-print failures can leave a hidden primary instance.",
 );
 assert.match(
@@ -511,7 +522,7 @@ assert.match(
 );
 assert.match(
   pkg.scripts.dist,
-  /electron-builder --win nsis && npm run audit:package$/,
+  /electron-builder --win nsis --publish never && npm run audit:package$/,
   "The packaged-runtime audit is not an automatic post-package gate.",
 );
 assert.match(pkg.scripts.dist, /npm run test:build-downloader &&/,
@@ -605,7 +616,7 @@ assert.doesNotMatch(
 );
 assert.match(
   sourceDocument,
-  /SOURCE-ExcelsisView-1\.1\.52\.zip/,
+  /SOURCE-ExcelsisView-1\.1\.54\.zip/,
   "The exact installer-adjacent application source is not documented.",
 );
 assert.match(
@@ -638,10 +649,14 @@ assert.deepEqual(pkg.overrides, {
   "brace-expansion": "5.0.12",
   "fast-uri": "3.1.9",
   "js-yaml": "4.3.2",
+  "cross-spawn": "7.1.2",
+  "minimatch@>=7.0.0 <11.0.8": "11.0.12",
   "node-gyp": {
     "undici": "6.29.1",
   },
-  "tar": "7.5.21",
+  "tar": "8.0.2",
+  "glob@<=14.0.5": "14.0.6",
+  "rimraf@>=4.2.0 <6.1.4": "6.1.4",
 });
 for (const required of [
   "LICENSE.txt",
@@ -677,7 +692,7 @@ for (const license of [
   "base64-js-1.5.1.txt",
   "pdfjs-6.2.108.txt",
   "roboto-3.008.txt",
-  "electron-builder-26.15.3.txt",
+  "electron-builder-27.0.0-alpha.17.txt",
   "nsis-3.0.4.1.txt",
   path.join("u3d", "LICENSE-U3D-Apache-2.0.txt"),
   path.join("u3d", "LICENSE-libwinpthread.txt"),

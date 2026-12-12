@@ -753,16 +753,29 @@ async function pathExists(filePath) {
   }
 }
 
+// Explorer passes one selected PDF or folder per invocation. A folder adds the
+// PDFs directly inside it in name order; null means this is not a batch print.
 async function findBatchPrintArgs(argv) {
   const marker = argv.indexOf("--batch-print");
-  if (marker < 0) return [];
+  if (marker < 0) return null;
   const unique = new Map();
+  // One past the limit, so the burst can tell the selection was cut short.
+  const add = resolved => {
+    if (unique.size <= MAX_BATCH_PRINT_FILES) unique.set(normalizePath(resolved), resolved);
+  };
   for (const argument of argv.slice(marker + 1)) {
     if (!argument || argument.startsWith("--")) continue;
     const resolved = path.resolve(argument);
-    if (!isPdfPath(resolved) || unique.has(normalizePath(resolved))) continue;
-    if (await pathExists(resolved)) unique.set(normalizePath(resolved), resolved);
-    if (unique.size >= MAX_BATCH_PRINT_FILES) break;
+    const stat = await fs.stat(resolved).catch(() => null);
+    if (stat?.isDirectory()) {
+      const entries = await fs.readdir(resolved, { withFileTypes: true }).catch(() => []);
+      entries.filter(entry => entry.isFile() && isPdfPath(entry.name)).map(entry => entry.name)
+        .sort((first, second) => first.localeCompare(second, undefined, { numeric: true, sensitivity: "base" }))
+        .forEach(name => add(path.join(resolved, name)));
+    } else if (stat?.isFile() && isPdfPath(resolved)) {
+      add(resolved);
+    }
+    if (unique.size > MAX_BATCH_PRINT_FILES) break;
   }
   return [...unique.values()];
 }
@@ -1287,14 +1300,28 @@ async function flushBatchPrint() {
   queuedBatchPrintTimer = null;
   await startupGate;
   if (queuedBatchPrintTimer) return; // A later item re-armed the burst while startup finished.
-  const paths = [...queuedBatchPrintPaths.values()].slice(0, MAX_BATCH_PRINT_FILES);
+  const found = [...queuedBatchPrintPaths.values()];
+  const paths = found.slice(0, MAX_BATCH_PRINT_FILES);
   queuedBatchPrintPaths = new Map();
   queuedBatchPrintStarted = 0;
+  if (!paths.length) {
+    // Folders without PDFs are skipped silently, never opening the launcher.
+    quitIfWindowless();
+    return;
+  }
   try {
     for (const filePath of paths) {
       await requireBoundedFile(filePath, MAX_PDF_INPUT_BYTES, "Batch-print PDF");
     }
-    if (paths.length) createBatchPrintWindow(paths);
+    const win = createBatchPrintWindow(paths);
+    if (found.length > MAX_BATCH_PRINT_FILES) {
+      dialog.showMessageBox(win, {
+        type: "warning",
+        title: `${APP_NAME} batch print`,
+        message: `Batch print takes up to ${MAX_BATCH_PRINT_FILES} PDFs at a time.`,
+        detail: `Only the first ${MAX_BATCH_PRINT_FILES} PDFs found are listed. Print the rest in another batch.`,
+      }).catch(() => {});
+    }
   } catch (error) {
     dialog.showErrorBox(`${APP_NAME} batch print`, error?.message || "Could not open the selected PDFs.");
     quitIfWindowless();
@@ -2480,7 +2507,7 @@ app.whenReady().then(async () => {
     explorerVerb = routeMergeArgs(process.argv.slice(1));
     if (!explorerVerb) {
       const batchPrintPaths = await findBatchPrintArgs(process.argv.slice(1));
-      if (batchPrintPaths.length) {
+      if (batchPrintPaths) {
         queueBatchPrint(batchPrintPaths);
         explorerVerb = true;
       }
@@ -2534,7 +2561,7 @@ app.whenReady().then(async () => {
 app.on("second-instance", async (_event, argv) => {
   if (routeMergeArgs(argv)) return;
   const batchPrintPaths = await findBatchPrintArgs(argv);
-  if (batchPrintPaths.length) {
+  if (batchPrintPaths) {
     queueBatchPrint(batchPrintPaths);
     return;
   }

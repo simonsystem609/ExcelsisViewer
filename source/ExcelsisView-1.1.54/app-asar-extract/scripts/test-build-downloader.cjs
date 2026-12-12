@@ -8,7 +8,9 @@ const path = require("node:path");
 const { createRequire } = require("node:module");
 
 async function main() {
-  const fromBuilder = createRequire(require.resolve("app-builder-lib/package.json"));
+  const fromCli = createRequire(require.resolve("electron-builder"));
+  const builderEntry = fromCli.resolve("app-builder-lib");
+  const fromBuilder = createRequire(builderEntry);
   assert.equal(fromBuilder.resolve("@electron/get"), require.resolve("@electron/get"),
     "The builder must use the same pinned downloader as Electron.");
   const helperPath = fromBuilder.resolve("@electron/get");
@@ -17,7 +19,7 @@ async function main() {
   assert.ok(!helper.dependencies.got && !helper.optionalDependencies["global-agent"],
     "The removed vulnerable downloader dependency chains must not return.");
 
-  const { downloadElectronArtifactZip } = require("app-builder-lib/out/util/electronGet");
+  const { downloadElectronArtifactZip } = require(path.join(path.dirname(builderEntry), "util", "electronGet.js"));
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "excelsis-build-downloader-"));
   const payload = Buffer.from("Synthetic Electron artifact: checksum-only downloader fixture.\n");
   const checksum = crypto.createHash("sha256").update(payload).digest("hex");
@@ -36,7 +38,7 @@ async function main() {
   const download = (expectedHash = checksum) => downloadElectronArtifactZip({
     artifactName: "electron", version: "43.8.3", platformName: "win32", arch: "x64",
     cacheDir: path.join(root, "cache"),
-    electronDownload: {
+    options: {
       mirrorOptions: { resolveAssetURL: async () => `https://download-fixture.invalid/${mode}/${artifact}` },
       checksums: { [artifact]: expectedHash },
       downloadOptions: { quiet: true },

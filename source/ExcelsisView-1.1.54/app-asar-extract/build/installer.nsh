@@ -31,6 +31,11 @@
   ; collects those invocations into one window.
   WriteRegStr HKLM "Software\Classes\SystemFileAssociations\.pdf\shell\ExcelsisView.BatchPrint" "MultiSelectModel" "Document"
   WriteRegStr HKLM "Software\Classes\SystemFileAssociations\.pdf\shell\ExcelsisView.BatchPrint\command" "" "$\"$INSTDIR\ExcelsisView.exe$\" --batch-print $\"%1$\""
+  ; The same verb on selected folders prints the PDFs directly inside each one.
+  WriteRegStr HKLM "Software\Classes\Directory\shell\ExcelsisView.BatchPrint" "MUIVerb" "Batch print PDFs with ExcelsisView"
+  WriteRegStr HKLM "Software\Classes\Directory\shell\ExcelsisView.BatchPrint" "Icon" "$\"$INSTDIR\resources\build\icon-file-pdf.ico$\",0"
+  WriteRegStr HKLM "Software\Classes\Directory\shell\ExcelsisView.BatchPrint" "MultiSelectModel" "Document"
+  WriteRegStr HKLM "Software\Classes\Directory\shell\ExcelsisView.BatchPrint\command" "" "$\"$INSTDIR\ExcelsisView.exe$\" --batch-print $\"%1$\""
   WriteRegStr HKLM "Software\Classes\SystemFileAssociations\.pdf\shell\ExcelsisView.MergePDFs" "MUIVerb" "Merge PDFs with ExcelsisView"
   WriteRegStr HKLM "Software\Classes\SystemFileAssociations\.pdf\shell\ExcelsisView.MergePDFs" "Icon" "$\"$INSTDIR\resources\build\icon-file-pdf.ico$\",0"
   WriteRegStr HKLM "Software\Classes\SystemFileAssociations\.pdf\shell\ExcelsisView.MergePDFs" "MultiSelectModel" "Document"
@@ -39,6 +44,7 @@
 
 !macro customUnInstall
   DeleteRegKey HKLM "Software\Classes\SystemFileAssociations\.pdf\shell\ExcelsisView.BatchPrint"
+  DeleteRegKey HKLM "Software\Classes\Directory\shell\ExcelsisView.BatchPrint"
   DeleteRegKey HKLM "Software\Classes\SystemFileAssociations\.pdf\shell\ExcelsisView.MergePDFs"
   ${If} ${RunningX64}
     ${If} ${FileExists} "$WINDIR\Sysnative\regsvr32.exe"

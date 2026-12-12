@@ -1,7 +1,19 @@
 # ExcelsisView
 
-ExcelsisView 1.1.52 is a Windows viewer for DXF, DWG, regular PDF, and 3D PDF
+ExcelsisView 1.1.54 is a Windows viewer for DXF, DWG, regular PDF, and 3D PDF
 documents.
+
+Version 1.1.54 retains the document-view navigation boundary from public
+1.1.52. Each document view loads only its own entry page. New windows and
+embedded webviews are blocked. The public build updates the packaging
+dependencies and requires clean full and production dependency audits.
+
+Version 1.1.53: Explorer's **Batch print PDFs with ExcelsisView** also appears
+on folders. Selecting one or more folders opens one batch-print window with the
+PDFs directly inside each folder (folder order, then name order; subfolders are
+not searched). Folders without PDFs are skipped silently (a selection with no
+PDFs at all opens nothing); beyond 100 PDFs the first 100 are listed and a
+notice says so.
 
 Version 1.1.52: **Offset All Thread Holes** now defaults to -0.5 mm, so thread
 holes shrink (Ø5 becomes Ø4); positive values still enlarge them. Selecting a

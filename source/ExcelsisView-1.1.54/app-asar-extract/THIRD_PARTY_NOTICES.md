@@ -1,6 +1,6 @@
 # ExcelsisView third-party notices
 
-ExcelsisView 1.1.52 is licensed at product level under the GNU Affero General
+ExcelsisView 1.1.54 is licensed at product level under the GNU Affero General
 Public License version 3 or later (AGPL-3.0-or-later). See `LICENSE.txt`.
 Component-specific licenses remain in force; this inventory covers the
 libraries and build components distributed in the Windows installer. Exact
@@ -78,8 +78,8 @@ another location is stated below.
   application executable.
 - Chromium and its third-party components. `LICENSES.chromium.html` is
   installed beside the application executable.
-- electron-builder 26.15.3, MIT. See
-  `electron-builder-26.15.3.txt`.
+- electron-builder 27.0.0-alpha.17, MIT. See
+  `electron-builder-27.0.0-alpha.17.txt`.
 - NSIS 3.0.4.1 and its compression components. See `nsis-3.0.4.1.txt`.
   The per-machine installer requires electron-builder's NSIS `elevate.exe`
   application helper. The packaged helper is the pinned NSIS 3.0.4.1 tool

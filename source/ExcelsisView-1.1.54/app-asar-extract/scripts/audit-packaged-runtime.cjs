@@ -5,7 +5,6 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const asar = require("@electron/asar");
 const { NtExecutable, NtExecutableResource } = require("resedit");
-const { readAsarHeader } = require("app-builder-lib/out/asar/asar");
 
 const FUSE_SENTINEL = Buffer.from("dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX", "ascii");
 const FUSE_NAMES = [
@@ -132,8 +131,8 @@ async function main() {
   const appIntegrity = integrity.find((entry) => String(entry.file || "").toLowerCase().endsWith("resources\\app.asar"));
   assert.ok(appIntegrity, "app.asar is absent from the integrity resource.");
   assert.equal(String(appIntegrity.alg || "").toUpperCase(), "SHA256", "Unexpected ASAR integrity algorithm.");
-  const { header } = await readAsarHeader(asarPath);
-  const actualHash = crypto.createHash("sha256").update(header).digest("hex");
+  const { headerString } = asar.getRawHeader(asarPath);
+  const actualHash = crypto.createHash("sha256").update(headerString).digest("hex");
   assert.equal(
     String(appIntegrity.value || "").toLowerCase(),
     actualHash,
@@ -317,7 +316,7 @@ async function main() {
     path.join("third_party", "licenses", "ieee754-1.2.1.txt"),
     path.join("third_party", "licenses", "base64-js-1.5.1.txt"),
     path.join("third_party", "licenses", "pdfjs-6.2.108.txt"),
-    path.join("third_party", "licenses", "electron-builder-26.15.3.txt"),
+    path.join("third_party", "licenses", "electron-builder-27.0.0-alpha.17.txt"),
     path.join("third_party", "licenses", "nsis-3.0.4.1.txt"),
     path.join("third_party", "libredwg", "dwg2dxf.exe"),
     path.join("third_party", "libredwg", "libredwg-0.dll"),

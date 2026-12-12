@@ -1,9 +1,9 @@
 # ExcelsisView corresponding source
 
-ExcelsisView 1.1.52 is licensed under the GNU Affero General Public License
+ExcelsisView 1.1.54 is licensed under the GNU Affero General Public License
 version 3 or later (AGPL-3.0-or-later). The complete
 application source is supplied beside the installer as
-`SOURCE-ExcelsisView-1.1.52.zip`. It
+`SOURCE-ExcelsisView-1.1.54.zip`. It
 includes `package.json`, `package-lock.json`, `main.cjs`, `viewer-workspace.cjs`, the preload scripts,
 `modules/`, `launcher/`, native source, Explorer integration source, build
 scripts, exact third-party notices, and the pinned source tarballs for the
@@ -50,11 +50,13 @@ Requirements:
   `tools/zig-0.16.0/zig-x86_64-windows-0.16.0/zig.exe` relative to the
   extracted source workspace, on `PATH`, or selected with `EXCELSIS_ZIG`
 
-Extract `SOURCE-ExcelsisView-1.1.52.zip`, then from
-`ExcelsisView-1.1.52-source/ExcelsisView-1.1.52/app-asar-extract`:
+Extract `SOURCE-ExcelsisView-1.1.54.zip`, then from
+`ExcelsisView-1.1.54-source/ExcelsisView-1.1.54/app-asar-extract`:
 
 ```powershell
-npm ci
+npm ci --legacy-peer-deps --ignore-scripts
+node node_modules/electron/install.js
+node node_modules/esbuild/install.js
 npm run dist
 ```
 
@@ -83,6 +85,10 @@ npm run test:nanoprc:private -- <single-part.pdf> <assembly.pdf>
 
 This optional test is not required for a clean corresponding-source build and
 no private fixture is included in the source archive.
+
+The lockfile pins electron-builder 27.0.0-alpha.17 and a patched build-tool
+graph. `--legacy-peer-deps` omits the optional Squirrel.Windows peer. This
+release uses the checksum-pinned legacy NSIS 3.0.4.1 toolset.
 
 The build-only `@electron/get` dependency is pinned to 5.0.0 for both Electron
 and electron-builder. This removes the older downloader's `got`/HTTP-cache
