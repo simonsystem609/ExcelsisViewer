@@ -1,0 +1,276 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Excelsis PDF viewer</title>
+<link rel="stylesheet" href="../shared/recents.css">
+<link rel="stylesheet" href="../shared/file-action-dialog.css">
+<link rel="stylesheet" href="../shared/workspace.css">
+<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./pdf-sheet-picker.css"></head><body>
+<header>
+  <button id="pdfFileMenuButton" class="regular-only" type="button" aria-haspopup="menu">File ▾</button>
+  <button id="recentsButton" class="recents-button" type="button" title="Open recent PDF files" aria-haspopup="dialog" hidden>Recents</button>
+  <div id="pdfSaveSplit" class="pdf-save-split" hidden>
+    <button id="pdfSave" type="button" title="Save changes to the current PDF">Save</button>
+    <button id="pdfSaveMenuButton" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More save options" title="More save options">▾</button>
+    <div id="pdfSaveMenu" class="pdf-save-menu" role="menu" hidden>
+      <button id="pdfSaveAs" type="button" role="menuitem">Save As...</button>
+      <button id="pdfSaveSmaller" type="button" role="menuitem">Smaller copy…</button>
+    </div>
+  </div>
+  <div id="pdfFileActions" class="view-controls">
+    <button id="pdfDiscard" type="button" disabled>Discard Changes</button>
+    <button id="pdfRenameFile" type="button" disabled>Rename File</button>
+    <button id="pdfDeleteFile" type="button" disabled title="Move the current PDF to the Recycle Bin after confirmation">Delete File</button>
+    <button id="pdfCutFile" type="button" disabled title="Cut this PDF to the Windows clipboard; paste in Explorer to move it">Cut File</button>
+  </div>
+  <b id="viewerTitle">PDF viewer</b>
+  <span id="viewerSubtitle" class="muted">Regular and 3D PDF</span>
+  <label class="btn" for="file">Open PDF...</label>
+  <input id="file" type="file" accept="application/pdf,.pdf" multiple>
+  <span id="pdfFileName" class="pdf-file-name"></span>
+  <div id="threeControls" class="view-controls">
+    <select id="sampleSel" title="Built-in sample parts" hidden></select>
+    <button id="fit" title="Fit visible components">Fit</button>
+    <button id="edges" type="button" aria-pressed="true" title="Toggle model edges">Edges</button>
+  </div>
+  <div id="regularControls" class="view-controls" hidden>
+    <button id="pdfPagesMenuButton" type="button" aria-haspopup="menu">Pages ▾</button>
+    <button id="pdfPrevPage" title="Previous page">Prev</button>
+    <input id="pdfPageNumber" type="number" min="1" value="1" title="Page number">
+    <span id="pdfPageCount" class="muted">/ 0</span>
+    <button id="pdfNextPage" title="Next page">Next</button>
+    <button id="pdfViewMenuButton" type="button" aria-haspopup="menu">View ▾</button>
+    <button id="pdfZoomOut" title="Zoom out">-</button>
+    <select id="pdfZoom" title="Zoom">
+      <option value="fit-width">Fit width</option>
+      <option value="fit-page">Fit page</option>
+      <option id="pdfZoomCustom" value="" hidden>100%</option>
+      <option value="0.25">25%</option>
+      <option value="0.5">50%</option>
+      <option value="0.75">75%</option>
+      <option value="1">100%</option>
+      <option value="1.25">125%</option>
+      <option value="1.5">150%</option>
+      <option value="2">200%</option>
+      <option value="3">300%</option>
+      <option value="4">400%</option>
+      <option value="6">600%</option>
+    </select>
+    <button id="pdfZoomIn" title="Zoom in">+</button>
+    <button id="pdfMirror" type="button" disabled title="Mirror pages into a new PDF copy">Mirror</button>
+    <button id="pdfScale" type="button" disabled title="Scale page size and contents into a new PDF copy">Scale</button>
+    <button id="pdfRotate" title="Rotate clockwise">Rotate</button>
+    <button id="pdfFindMenuButton" type="button" aria-haspopup="menu">Find ▾</button>
+    <input id="pdfSearch" hidden type="search" placeholder="Find" aria-label="Find in document">
+    <button id="pdfSearchPrev" hidden title="Previous match">Up</button>
+    <button id="pdfSearchNext" hidden title="Next match">Down</button>
+    <span id="pdfSearchState" hidden>0/0</span>
+    <div class="pdf-save-split print-split">
+      <button id="pdfPrint" type="button" title="Print (Ctrl+P)">Print</button>
+      <button id="pdfPrintMenuButton" type="button" aria-label="Print options" aria-haspopup="menu">▾</button>
+    </div>
+  </div>
+  <span id="lockState" class="state">Writable</span>
+  <span id="stats" role="status"></span>
+</header>
+<div id="pdfEditorBar" data-edit-mode="text" hidden>
+  <div id="pdfEditModes" role="group" aria-label="PDF edit mode">
+    <button id="pdfTextMode" type="button" aria-pressed="true" title="Select words or drag around several words">Text</button>
+    <button id="pdfObjectsMode" type="button" aria-pressed="false" title="Select, resize and crop pictures or graphics">Objects</button>
+  </div>
+  <div id="pdfCreationTools">
+  <button id="pdfEditSelect" type="button" hidden>Select</button>
+  <button id="pdfAddText" type="button" aria-pressed="false" title="Click to place a text box or drag to set its size">Add text box</button>
+  <button id="pdfAddImage" type="button" title="Add an image">Add image</button>
+  <input id="pdfImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp">
+  <button id="pdfOcrRegion" type="button" aria-pressed="false" title="Drag around words to edit together or read a scanned area locally">Recognize area</button>
+  <button id="pdfShapeMenu" type="button" aria-haspopup="menu">Shape ▾</button>
+  <button id="pdfAiOcr" type="button" aria-haspopup="dialog" title="Choose pages to send to Codex for recognition">AI OCR…</button>
+  <button id="pdfReviewMenu" type="button" aria-haspopup="menu">Review ▾</button>
+  <button id="pdfAddLine" type="button" hidden>Line</button>
+  <button id="pdfAddCircle" type="button" hidden>Circle</button>
+  <button id="pdfAddTriangle" type="button" hidden>Triangle</button>
+  <button id="pdfAddRectangle" type="button" hidden aria-pressed="false" title="Drag to draw a rectangle">Rectangle</button>
+  <button id="pdfAddEllipse" type="button" hidden aria-pressed="false" title="Drag to draw an ellipse">Ellipse</button>
+  <button id="pdfWhiteout" type="button" hidden aria-pressed="false" title="Drag to cover all visible content in an area. Visual whiteout, not secure redaction.">Whiteout</button>
+  </div>
+  <div id="pdfTextFormat" role="group" aria-label="Format selected text" hidden>
+    <select id="pdfQuickFont" aria-label="Font family" title="Font used for edited text">
+      <option value="sans">Liberation Sans</option>
+      <option value="serif">Liberation Serif</option>
+      <option value="mono">Liberation Mono</option>
+      <option value="light">Roboto Light</option>
+    </select>
+    <input id="pdfQuickSize" type="number" min="1" max="500" step="0.5" title="Size in points" aria-label="Text size in points">
+    <button type="button" data-style="bold" aria-pressed="false" aria-label="Bold" title="Bold (Ctrl+B)"><b>B</b></button>
+    <button type="button" data-style="italic" aria-pressed="false" aria-label="Italic" title="Italic (Ctrl+I)"><i>I</i></button>
+    <button type="button" data-style="underline" aria-pressed="false" aria-label="Underline" title="Underline (Ctrl+U)"><u>U</u></button>
+    <button type="button" data-style="strike" aria-pressed="false" aria-label="Strikethrough" title="Strikethrough"><s>S</s></button>
+    <input id="pdfQuickColor" type="color" aria-label="Text color" title="Text color">
+  </div>
+  <div id="pdfShapeFormat" role="group" aria-label="Shape style" hidden>
+    <label><input id="pdfQuickOutline" type="checkbox" checked>Outline</label>
+    <input id="pdfQuickStrokeColor" type="color" aria-label="Outline color" title="Outline color">
+    <label><input id="pdfQuickStroke" type="number" min="0.1" max="100" step="0.5" aria-label="Line thickness in points" title="Line thickness">pt</label>
+    <label><input id="pdfQuickFill" type="checkbox">Fill</label>
+    <input id="pdfQuickFillColor" type="color" aria-label="Fill color" title="Fill color">
+  </div>
+  <p id="pdfToolHint" aria-live="polite"></p>
+  <button id="pdfToolApply" type="button" hidden>Apply</button>
+  <button id="pdfToolCancel" type="button" hidden>Cancel</button>
+  <button id="pdfPrimaryEdit" type="button" hidden>Edit text</button>
+  <button id="pdfMoreButton" type="button" aria-haspopup="menu">More ▾</button>
+<aside id="pdfSelectionProperties" class="pdf-properties-panel" aria-label="PDF selection properties" hidden>
+  <div class="pdf-properties-heading"><strong>Selection</strong><button id="pdfCloseProperties" type="button" aria-label="Close selection properties">×</button></div>
+  <span id="pdfObjectKind">No selection</span>
+  <div class="pdf-property-dimensions"><label>Width (mm)<input id="pdfObjectWidth" type="number" min="2" max="20000" step="0.5" aria-label="Object width" title="Object width in millimeters" placeholder="W" disabled></label>
+  <label>Height (mm)<input id="pdfObjectHeight" type="number" min="2" max="20000" step="0.5" aria-label="Object height" title="Object height in millimeters" placeholder="H" disabled></label></div>
+  <label class="pdf-property-check"><input id="pdfLinkSize" type="checkbox" checked> Lock proportions</label>
+  <div id="pdfTextProperties">
+  <label class="pdf-property-field">Text<textarea id="pdfObjectText" rows="3" maxlength="20000" placeholder="Double-click text to edit" title="Text" disabled></textarea></label>
+  <label class="pdf-property-field">Size (pt)<input id="pdfFontSize" type="number" min="1" max="500" step="0.5" title="Font size" aria-label="Font size in points" disabled></label>
+  <label class="pdf-property-field">Font<select id="pdfFontFamily" title="Closest font family" disabled>
+    <option value="sans">Sans</option>
+    <option value="light">Light sans</option>
+    <option value="serif">Serif</option>
+    <option value="mono">Mono</option>
+  </select></label>
+  <label class="pdf-property-field">Style<select id="pdfFontVariant" title="Text weight and slant" aria-label="Text weight and slant" disabled>
+    <option value="400:normal">Regular</option>
+    <option value="700:normal">Bold</option>
+    <option value="400:italic">Italic</option>
+    <option value="700:italic">Bold italic</option>
+  </select></label>
+  <label id="pdfCharacterSpacingControl" class="pdf-character-spacing-control" title="Extra spacing between characters in PDF points">
+    <span>Spacing</span>
+    <input id="pdfCharacterSpacing" type="number" min="-100" max="500" step="0.1" value="0" aria-label="Character spacing" disabled>
+  </label>
+  <label class="pdf-property-check"><input id="pdfUnderline" type="checkbox"> Underline</label>
+  <label class="pdf-property-check"><input id="pdfStrike" type="checkbox"> Strikethrough</label>
+  <span id="pdfFontMatch"></span>
+  </div>
+  <div id="pdfShapeProperties" hidden>
+    <label class="pdf-property-check"><input id="pdfShapeOutline" type="checkbox" checked> Outline</label>
+    <label class="pdf-property-field">Fill color<input id="pdfShapeFillColor" type="color" value="#d53f53"></label>
+    <label class="pdf-property-field">Stroke (pt)<input id="pdfShapeStroke" type="number" min="0.1" max="100" step="0.5" value="1.5" aria-label="Shape stroke width"></label>
+    <label class="pdf-property-check"><input id="pdfShapeFill" type="checkbox"> Fill shape</label>
+  </div>
+  <label id="pdfTextColorControl" class="pdf-text-color-control" title="Text color detected from the original PDF">
+    <span>Color</span>
+    <input id="pdfObjectColor" type="color" value="#111111" aria-label="Text color" disabled>
+    <output id="pdfObjectColorValue">#111111</output>
+  </label>
+  <label class="pdf-property-field">Opacity<input id="pdfObjectOpacity" type="range" min="0.05" max="1" step="0.05" value="1" title="Object opacity" disabled></label>
+  <label id="pdfTextAlignmentLabel" class="pdf-property-field" hidden>Alignment<select id="pdfTextAlignment"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
+  <p id="pdfPropertyHelp" class="pdf-property-help">Double-click text to edit. Use the right-click menu to unlock moving or crop images.</p>
+</aside>
+  <div class="pdf-history-tools">
+  <button id="pdfUndo" type="button" title="Undo PDF edit" disabled>Undo</button>
+  <button id="pdfRedo" type="button" title="Redo PDF edit" disabled>Redo</button>
+  <button id="pdfDeleteObject" type="button" title="Delete selected PDF object" disabled>Delete</button>
+  </div>
+</div>
+<div id="pdfObjectMenu" role="menu" hidden>
+</div>
+<div id="pdfCommands" role="menu" hidden>
+</div>
+<div id="workspace">
+  <aside id="treePanel">
+    <div class="panel-title"><strong>Components</strong><span id="selectionCount">0 selected</span></div>
+    <div class="tree-actions">
+      <button id="hideSelected" title="Hide selected components">Hide</button>
+      <button id="isolateSelected" title="Show only selected components">Isolate</button>
+      <button id="showAll" title="Show all hidden components">Show all</button>
+      <button id="deleteSelected" title="Remove selected components from this view">Delete</button>
+    </div>
+    <div class="opacity-controls">
+      <label><span>Model</span><input id="modelOpacity" type="range" min="0.05" max="1" step="0.05" value="1"><output id="modelOpacityValue">100%</output></label>
+      <label><span>Selected</span><input id="componentOpacity" type="range" min="0.05" max="1" step="0.05" value="1" disabled><output id="componentOpacityValue">-</output></label>
+    </div>
+    <div id="componentTree"><div class="tree-empty">No model loaded</div></div>
+  </aside>
+  <div id="drop">
+    <div class="hint" id="hint"><b>Drop a PDF here</b><br>or use "Open PDF...".</div>
+    <canvas id="cv"></canvas>
+  </div>
+  <div id="pdfWorkspace" hidden>
+    <aside id="pdfSidebar">
+      <div id="pdfSidebarTabs" class="pdf-sidebar-tabs"><button id="pdfPagesTab" type="button" aria-pressed="true">Pages</button><button id="pdfOutlineTab" type="button" aria-pressed="false">Outline</button></div>
+      <div id="pdfThumbnails"></div><div id="pdfSidebarPanel" hidden></div>
+    </aside>
+    <main id="pdfScroller" tabindex="0" aria-label="PDF sheets"><div id="pdfPages"></div></main>
+    <div id="pdfScrollControl" hidden>
+      <input id="pdfScrollPage" type="range" min="1" max="1" value="1" aria-label="Jump to page">
+      <div id="pdfScrollPreview" hidden><span id="pdfScrollLabel"></span><canvas id="pdfScrollCanvas" aria-hidden="true"></canvas></div>
+    </div>
+  </div>
+</div>
+<footer id="pdfFilePager" class="file-pager" aria-label="Folder file navigation">
+  <button id="pdfPrevFile" type="button" disabled title="Previous file in this folder (Left arrow)">Previous</button>
+  <div id="pdfFileCounter" aria-live="polite">0 / 0</div>
+  <button id="pdfNextFile" type="button" disabled title="Next file in this folder (Right arrow)">Next</button>
+</footer>
+<dialog id="fileActionDialog" class="file-action-modal" aria-labelledby="fileActionTitle" aria-describedby="fileActionNote">
+  <form class="modal-card">
+    <h2 id="fileActionTitle">Rename file</h2>
+    <p id="fileActionPath" class="file-action-path"></p>
+    <div id="fileActionNameRow">
+      <label for="fileActionName">New filename</label>
+      <input id="fileActionName" type="text" maxlength="255" autocomplete="off" spellcheck="false">
+    </div>
+    <p id="fileActionNote" class="modal-note"></p>
+    <p id="fileActionError" class="file-action-error" role="alert"></p>
+    <div class="modal-actions">
+      <button id="fileActionCancelBtn" type="button">Cancel</button>
+      <button id="fileActionConfirmBtn" type="submit">Rename</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="pdfOutputDialog" aria-labelledby="pdfOutputTitle">
+  <header><strong id="pdfOutputTitle">Review PDF copy</strong></header>
+  <div class="pdf-output-previews"><figure><figcaption>Original</figcaption><div id="pdfOutputBefore"></div></figure><figure><figcaption>Copy</figcaption><div id="pdfOutputAfter"></div></figure></div>
+  <footer class="modal-actions"><button type="button" id="pdfOutputCancel">Cancel</button><button type="button" id="pdfOutputSave">Save copy…</button></footer>
+</dialog>
+<dialog id="pdfCompareDialog" aria-labelledby="pdfCompareTitle">
+  <header><strong id="pdfCompareTitle">Compare revisions</strong><button id="pdfCompareOverlay" type="button">Overlay</button><button id="pdfCompareEarlier" type="button">Earlier</button><button id="pdfCompareLater" type="button">Later</button>
+    <button id="pdfCompareAlign" type="button">Align points</button><button id="pdfCompareReset" type="button">Reset alignment</button><button id="pdfCompareZoomOut" type="button" aria-label="Zoom out">−</button><button id="pdfCompareZoomIn" type="button" aria-label="Zoom in">+</button><button id="pdfCompareClose" type="button">Exit comparison</button>
+  </header>
+  <div id="pdfCompareLegend" role="status"></div><div class="pdf-compare-scroll"><canvas id="pdfCompareCanvas"></canvas></div>
+</dialog>
+<dialog id="pdfActionDialog" class="file-action-modal" aria-labelledby="pdfActionTitle">
+  <form><h2 id="pdfActionTitle"></h2><div id="pdfActionFields"></div><p id="pdfActionError" role="alert"></p>
+  <div class="modal-actions"><button type="button" id="pdfActionCancel">Cancel</button><button type="submit" id="pdfActionApply">Apply</button></div></form>
+</dialog>
+<dialog id="pdfTransformDialog" class="file-action-modal" aria-labelledby="pdfTransformTitle" aria-describedby="pdfTransformNote">
+  <form>
+    <h2 id="pdfTransformTitle">Transform PDF</h2>
+    <label class="pdf-transform-field">Apply to <select id="pdfTransformScope"><option value="all">All pages</option><option value="current">Current page</option></select></label>
+    <div id="pdfMirrorOptions">
+      <label class="pdf-transform-field">Direction <select id="pdfTransformAxis"><option value="horizontal">Horizontal (left / right)</option><option value="vertical">Vertical (top / bottom)</option></select></label>
+    </div>
+    <div id="pdfScaleOptions" hidden>
+      <label class="pdf-transform-field">Width / X (%) <input id="pdfScaleX" type="number" min="1" max="1000" step="any" value="100" required></label>
+      <label class="pdf-transform-field">Height / Y (%) <input id="pdfScaleY" type="number" min="1" max="1000" step="any" value="100" required></label>
+      <label class="pdf-transform-linked"><input id="pdfScaleLinked" type="checkbox" checked> Keep proportions (uniform scale)</label>
+    </div>
+    <p id="pdfTransformNote" class="modal-note">Saves a new PDF with your current edits; the original stays unchanged. Directions follow the displayed page, and the copy includes the current view rotation. Scale changes both page size and content. Interactive forms, signed PDFs and multimedia annotations are not supported.</p>
+    <p id="pdfTransformError" class="file-action-error" role="alert"></p>
+    <div class="modal-actions"><button id="pdfTransformCancel" type="button">Cancel</button><button id="pdfTransformConfirm" type="submit">Save transformed copy...</button></div>
+  </form>
+</dialog>
+<dialog id="pdfAiOcrDialog" class="file-action-modal" aria-labelledby="pdfAiOcrTitle">
+  <h2 id="pdfAiOcrTitle">AI OCR with Codex</h2>
+  <label for="pdfAiOcrRange">Pages</label>
+  <div class="pdf-ocr-range">
+    <input id="pdfAiOcrRange" type="text" maxlength="4000" placeholder="All pages" autocomplete="off">
+    <button id="pdfAiOcrTiles" type="button" aria-label="Choose OCR sheets" title="Choose sheets"><span class="tile-icon" aria-hidden="true"></span></button>
+  </div>
+  <p id="pdfAiOcrMessage" role="status"></p>
+  <div class="pdf-ocr-footer"><button id="pdfAiOcrCancel" type="button">Cancel</button><button id="pdfAiOcrStart" type="button">Send to Codex</button></div>
+</dialog>
+<dialog class="sheet-picker-dialog" id="aiOcrSheetsDialog" aria-labelledby="aiOcrSheetsTitle">
+  <div class="tile-heading"><h2 id="aiOcrSheetsTitle">Choose sheets for OCR</h2><button type="button" id="aiOcrSheetsAll">Select all</button><button type="button" id="aiOcrSheetsClear">Clear</button></div>
+  <div id="aiOcrSheetTiles" class="tile-scroll"></div>
+  <div class="tile-footer"><span class="tile-count" id="aiOcrSheetsCount" role="status"></span><button type="button" id="aiOcrSheetsCancel">Cancel</button><button type="button" id="aiOcrSheetsApply">Use selected sheets</button></div>
+</dialog>
+<script type="module" src="./app.mjs"></script><script type="module" src="../shared/recents.mjs"></script></body></html>

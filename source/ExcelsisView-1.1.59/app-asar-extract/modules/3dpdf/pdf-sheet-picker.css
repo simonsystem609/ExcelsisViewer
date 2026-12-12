@@ -1,0 +1,11 @@
+.tile-icon{display:inline-block;width:14px;height:14px;vertical-align:middle;background:linear-gradient(currentColor,currentColor) left top/6px 6px,linear-gradient(currentColor,currentColor) right top/6px 6px,linear-gradient(currentColor,currentColor) left bottom/6px 6px,linear-gradient(currentColor,currentColor) right bottom/6px 6px;background-repeat:no-repeat}
+.sheet-picker-dialog{width:min(760px,95vw);max-height:88vh;overflow:hidden;padding:0;background:#211a1d;color:var(--text,#f8f2f3);border:1px solid #70404a;border-radius:9px}
+.sheet-picker-dialog[open]{display:flex;flex-direction:column}
+.sheet-picker-dialog::backdrop{background:#0009}
+.tile-heading,.tile-footer{display:flex;gap:8px;align-items:center;padding:12px;flex-shrink:0;background:var(--panel,#211a1d)}
+.tile-heading h2,.tile-count{flex:1}
+.tile-scroll{min-height:180px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:9px;padding:12px}
+.print-sheet-tile{display:grid;grid-template-columns:22px 1fr;grid-template-rows:110px auto;align-items:center;text-align:left;border:1px solid var(--line,#734650);border-radius:6px;padding:7px;cursor:pointer}
+.print-sheet-tile:has(:checked){background:#4b222c;border-color:#e07287;color:#fff}
+.print-sheet-tile canvas{display:block;grid-column:1/-1;max-width:100%;max-height:110px;justify-self:center;background:white}
+.print-sheet-tile input{width:18px;height:18px;margin:0;accent-color:var(--accent,#dd6b83)}
