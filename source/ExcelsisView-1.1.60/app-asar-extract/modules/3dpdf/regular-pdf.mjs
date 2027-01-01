@@ -102,12 +102,18 @@ export function createRegularPdfViewer({ onModeChange, onStatus, onPathChange, o
   const renderJobQueue = [];
 
   function releaseRenderJob() {
-    const next = renderJobQueue.shift();
+    // Priorities are read when a slot frees up, so the sheet being read now
+    // goes before sheets that were only passed while scrolling.
+    let best = 0;
+    for (let index = 1; index < renderJobQueue.length; index += 1) {
+      if (renderJobQueue[index].priority() > renderJobQueue[best].priority()) best = index;
+    }
+    const [next] = renderJobQueue.splice(best, 1);
     if (next) next.resolve();
     else activeRenderJobs = Math.max(0, activeRenderJobs - 1);
   }
 
-  function acquireRenderJob(priority = 0) {
+  function acquireRenderJob(priority) {
     if (activeRenderJobs < MAX_CONCURRENT_RENDERS) {
       activeRenderJobs += 1;
       return Promise.resolve(releaseRenderJob);
@@ -117,7 +123,6 @@ export function createRegularPdfViewer({ onModeChange, onStatus, onPathChange, o
         priority,
         resolve: () => resolve(releaseRenderJob),
       });
-      renderJobQueue.sort((first, second) => second.priority - first.priority);
     });
   }
 
@@ -430,13 +435,16 @@ export function createRegularPdfViewer({ onModeChange, onStatus, onPathChange, o
         || localGeneration !== generation
         || requestId !== entry.renderRequestId
       ) return;
-      const releaseSlot = await acquireRenderJob(10);
+      const releaseSlot = await acquireRenderJob(() => (entry.pageNumber === currentPage ? 20 : 10));
       try {
         if (
           !documentHandle
           || localGeneration !== generation
           || requestId !== entry.renderRequestId
         ) return;
+        // A sheet scrolled past while queued gives up its turn. The observer
+        // requests it again when it comes back near the view.
+        if (!force && entry.nearView === false && entry.pageNumber !== currentPage) return;
         const viewport = entry.displayViewport;
         const pixelRatioLimit = Math.sqrt(MAX_CANVAS_PIXELS / Math.max(1, viewport.width * viewport.height));
         const preferredRatio = Math.min(
@@ -496,7 +504,9 @@ export function createRegularPdfViewer({ onModeChange, onStatus, onPathChange, o
                 renderPage(entry,true).catch(error=>setStatus(error.message));
               }
             },30);
-          } else if (!firstSharpPage && entry.pageNumber === currentPage) {
+          } else if (!firstSharpPage) {
+            // Counts even if the reader has scrolled on meanwhile; otherwise
+            // the deferred sheets could wait for a frame that never comes.
             firstSharpPage = true;
             const waiting = [...deferredThumbnails];
             const sheets = [...deferredSheets];
@@ -570,7 +580,7 @@ export function createRegularPdfViewer({ onModeChange, onStatus, onPathChange, o
         || localGeneration !== generation
         || requestId !== entry.thumbnailRenderRequestId
       ) return;
-      const releaseSlot = await acquireRenderJob(1);
+      const releaseSlot = await acquireRenderJob(() => 1);
       try {
         if (
           !documentHandle
@@ -630,6 +640,7 @@ export function createRegularPdfViewer({ onModeChange, onStatus, onPathChange, o
       for (const record of records) {
         const entry = pageEntries[Number(record.target.dataset.page) - 1];
         if (!entry || entry.pageElement!==record.target) continue;
+        entry.nearView = record.isIntersecting;
         if (!record.isIntersecting) { deferredSheets.delete(entry); continue; }
         if (!firstSharpPage && entry.pageNumber!==currentPage) { deferredSheets.add(entry); continue; }
         renderPage(entry).catch((error) => setStatus(`PDF render error: ${error.message}`));
@@ -642,6 +653,12 @@ export function createRegularPdfViewer({ onModeChange, onStatus, onPathChange, o
         if (entry) renderThumbnail(entry).catch(() => {});
       }
     }, { root: document.getElementById("pdfSidebar"), rootMargin: "500px 0px" });
+    // A zoom, resize or rotation replaces both observers. Watch the existing
+    // sheets again, or those scrolled into view later stay blank.
+    for (const entry of pageEntries) {
+      pageObserver.observe(entry.pageElement);
+      thumbnailObserver.observe(entry.thumbnailButton);
+    }
   }
 
   async function buildPages(localGeneration) {
@@ -769,7 +786,8 @@ export function createRegularPdfViewer({ onModeChange, onStatus, onPathChange, o
       > marker-pageEntries[low-1].pageElement.getBoundingClientRect().bottom) low--;
     if (currentPage!==low+1) {
       setCurrentPage(low+1);
-      if (!firstSharpPage) renderPage(pageEntries[low]).catch(error=>setStatus(error.message));
+      // Returns at once when the sheet is drawn; retries one that failed.
+      renderPage(pageEntries[low]).catch(error=>setStatus(error.message));
     }
   }
 

@@ -51,7 +51,7 @@ const pdfLoaders = [
 ];
 const pkg = JSON.parse(read("package.json"));
 
-assert.equal(pkg.version, "1.1.59");
+assert.equal(pkg.version, "1.1.60");
 assert.equal(lock.version,pkg.version);
 assert.equal(pkg.build.directories.output,`../dist-${pkg.version}`);
 assert.equal(pkg.scripts["audit:dependencies"], "npm audit --omit=dev --audit-level=low && npm audit --audit-level=low");
@@ -81,6 +81,7 @@ assert.match(pkg.scripts["test:pdf"], /test-pdf-content-edit\.mjs/);
 assert.match(pkg.scripts["test:pdf"], /test-pdf-editor-renderer\.cjs/);
 assert.match(pkg.scripts["test:pdf"], /test-pdf-annotation-edit-renderer\.cjs/);
 assert.match(pkg.scripts["test:pdf"], /test-pdf-navigation-io\.cjs/);
+assert.match(pkg.scripts["test:pdf"], /test-pdf-scroll-render\.cjs/);
 assert.match(pkg.scripts["test:pdf"], /test-pdf-print-renderer\.cjs/);
 assert.match(pkg.scripts["test:pdf"], /test-pdf-merge\.cjs/);
 assert.match(pkg.scripts["test:pdf"], /test-pdf-merge-renderer\.cjs/);

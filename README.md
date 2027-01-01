@@ -1,23 +1,28 @@
 # ExcelsisView
 
-ExcelsisView 1.1.59 is an open-source Windows viewer for DXF, DWG, regular
+ExcelsisView 1.1.60 is an open-source Windows viewer for DXF, DWG, regular
 PDF, and supported PRC/U3D 3D PDF documents. Viewing, editing, and printed-text recognition run locally. Native parsers
 run behind Windows process containment and resource limits. Optional AI OCR
 sends selected page images to Codex after setup and an explicit start.
 
 ## Download
 
-- [Windows installer](https://github.com/simonsystem609/ExcelsisViewer/releases/download/excelsis-view-v1.1.59/ExcelsisView-Setup-1.1.59.exe)
-- [Release notes and all assets](https://github.com/simonsystem609/ExcelsisViewer/releases/tag/excelsis-view-v1.1.59)
-- [Exact corresponding-source archive](https://github.com/simonsystem609/ExcelsisViewer/releases/download/excelsis-view-v1.1.59/SOURCE-ExcelsisView-1.1.59.zip)
+- [Windows installer](https://github.com/simonsystem609/ExcelsisViewer/releases/download/excelsis-view-v1.1.60/ExcelsisView-Setup-1.1.60.exe)
+- [Release notes and all assets](https://github.com/simonsystem609/ExcelsisViewer/releases/tag/excelsis-view-v1.1.60)
+- [Exact corresponding-source archive](https://github.com/simonsystem609/ExcelsisViewer/releases/download/excelsis-view-v1.1.60/SOURCE-ExcelsisView-1.1.60.zip)
 - [SHA-256 checksums](SHA256SUMS.txt)
-- [Licensing and security audit](AUDIT-1.1.59.md)
+- [Licensing and security audit](AUDIT-1.1.60.md)
+
+Version 1.1.60 fixes regular PDF sheets that stayed blank, showing only
+"Page N", when scrolled into view after a zoom, window resize or sidebar
+change. The sheet being read now also renders before sheets that were only
+scrolled past.
 
 Version 1.1.59 improves regular PDF word selection, including documents that
 draw one letter at a time. Right-drag in Text mode to recognize, move, or delete
 a group of words. The release includes the intervening updates to PDF editing,
 printing, local scan recognition, and filename tabs. For optional AI OCR setup
-and page-sharing behavior, see the [AI OCR guide](source/ExcelsisView-1.1.59/app-asar-extract/AI-OCR-README.md).
+and page-sharing behavior, see the [AI OCR guide](source/ExcelsisView-1.1.60/app-asar-extract/AI-OCR-README.md).
 
 Version 1.1.54 adds **Batch print PDFs with ExcelsisView** to the Explorer
 folder menu. Select one or more folders to list their top-level PDFs in one
@@ -135,7 +140,7 @@ contains the application source, the pinned modified nanoPRC source, the
 pinned modified U3D source, the LibreDWG source archive, license texts, and
 the scripts used to rebuild the release.
 
-From `source/ExcelsisView-1.1.59/app-asar-extract` on Windows with Node.js 24,
+From `source/ExcelsisView-1.1.60/app-asar-extract` on Windows with Node.js 24,
 npm, PowerShell, the documented native prerequisites, and Zig 0.16.0:
 
 ```powershell
@@ -146,7 +151,7 @@ npm run dist
 ```
 
 See
-[`source/ExcelsisView-1.1.59/app-asar-extract/SOURCE.md`](source/ExcelsisView-1.1.59/app-asar-extract/SOURCE.md)
+[`source/ExcelsisView-1.1.60/app-asar-extract/SOURCE.md`](source/ExcelsisView-1.1.60/app-asar-extract/SOURCE.md)
 for the complete build requirements.
 
 ## Project links
