@@ -1,6 +1,6 @@
 {
   "format": "Excelsis external runtime integrity 1",
-  "version": "1.1.59",
+  "version": "1.1.60",
   "files": [
     {
       "path": "native/file-clipboard.exe",

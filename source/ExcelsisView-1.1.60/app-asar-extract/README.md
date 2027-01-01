@@ -1,7 +1,11 @@
 # ExcelsisView
 
-ExcelsisView 1.1.59 is a Windows viewer for DXF, DWG, regular PDF, and 3D PDF
+ExcelsisView 1.1.60 is a Windows viewer for DXF, DWG, regular PDF, and 3D PDF
 documents.
+
+Version 1.1.60 fixes PDF sheets that stayed blank with only "Page N" when
+scrolled into view after a zoom, window resize or sidebar change. The sheet
+being read now also renders before sheets that were only scrolled past.
 
 Version 1.1.59 keeps ordinary Text mode focused on the word under the
 pointer. A PDF that draws each letter separately still gets one editable
